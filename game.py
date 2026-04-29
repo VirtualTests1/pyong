@@ -26,6 +26,7 @@ class Game(tk.Frame):
         self.fast_forward = False
         self.ball_count = 0
         self.zero_gravity = False
+        self.game_over_text = None
 
         self.setup_game()
         self.canvas.focus_set()
@@ -35,6 +36,14 @@ class Game(tk.Frame):
     def setup_game(self):
         self.clear_all_balls()
         self.clear_gravity_points()
+        
+        if self.game_over_text is not None:
+            self.canvas.delete(self.game_over_text)
+            self.game_over_text = None
+        
+        if hasattr(self, 'text') and self.text is not None:
+            self.canvas.delete(self.text)
+        
         self.add_ball()
         self.update_lives_text()
         self.text = self.draw_text(450, 200, 'Press Space to start')
@@ -187,7 +196,7 @@ class Game(tk.Frame):
         self.game_speed = self.base_speed // 3
 
         if self.lives < 0:
-            self.draw_text(300, 200, 'Game over')
+            self.game_over_text = self.draw_text(300, 200, 'Game over')
         else:
             self.after(1000, self.setup_game)
 
@@ -331,7 +340,7 @@ class Paddle(GameObject):
         coords = self.get_position()
         width = self.canvas.winfo_width()
         if coords[0] + offset >= 0 and coords[2] + offset <= width:
-            super(Paddle).move(offset, 0)
+            super(Paddle, self).move(offset, 0)
             if self.ball is not None:
                 self.ball.move(offset, 0)
 
